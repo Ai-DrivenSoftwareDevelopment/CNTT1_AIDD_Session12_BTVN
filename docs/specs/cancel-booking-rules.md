@@ -65,3 +65,4 @@ Bản `v0.2` bổ sung quy tắc từ chối khi hủy lịch (**không hủy l�
   - Toàn bộ phòng họp và các lịch từ bản `v0.1` vẫn hiển thị đầy đủ trên `Phòng họp` và `Lịch của tôi`.
   - Thử hủy lịch cũ ngày `14/12/2026` từ bản `v0.1` → bị từ chối với lỗi `"Không thể hủy lịch đã bắt đầu"`.
   - Thử hủy `"Lịch đặt từ bản 0.1"` ngày `20/01/2027` → hủy thành công, chuyển sang `Đã hủy`, khung giờ `10:00–11:00` ngày `20/01/2027` của `Phòng Trúc` trống trở lại.
+

@@ -1,6 +1,7 @@
 # Đặt phòng họp — Bản phát hành v0.2
 
-- **Bản chạy trực tuyến (v0.2):** *(sẽ cập nhật URL ngay sau bước deploy lên mạng hoặc link video `npm start`)*
+- **Địa chỉ bản chạy thật (v0.2):** https://cntt1-aidd-session12-btvn.onrender.com/
+- **Repository GitHub:** https://github.com/Ai-DrivenSoftwareDevelopment/CNTT1_AIDD_Session12_BTVN
 - **Phiên bản hiện tại:** `v0.2` (`CHANGELOG.md`) — phát triển theo quy trình **Spec → Plan → TDD (Đỏ → Xanh) → Mutation Check → Kiểm thử trình duyệt** từ nền tảng `v0.1` (`starter-booking-app`).
 
 ## Tính năng mới trong bản 0.2

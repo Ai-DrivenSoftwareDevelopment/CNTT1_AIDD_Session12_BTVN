@@ -1,7 +1,7 @@
 # Bảng kiểm bản 0.2
 
-Link chạy: (cập nhật ngay khi hoàn tất triển khai bản 0.2 / xem đầu tệp `README.md`)
-Commit gắn tag v0.2: (gắn trên commit phát hành `0.2.0` của nhánh `main`)
+Link chạy: https://cntt1-aidd-session12-btvn.onrender.com/
+Commit gắn tag v0.2: commit phát hành `v0.2` trên nhánh `main` (xem mục Tags trên GitHub)
 
 ## Đỏ rồi xanh
 
@@ -20,13 +20,13 @@ Commit gắn tag v0.2: (gắn trên commit phát hành `0.2.0` của nhánh `mai
 
 ## Thử trên trình duyệt
 
-| Tiêu chí | Ở máy (`http://localhost:5191`) | Trên mạng |
+| Tiêu chí | Ở máy (`http://localhost:5191`) | Trên mạng (`https://cntt1-aidd-session12-btvn.onrender.com/`) |
 |---|---|---|
-| **Tiêu chí 1:** Hủy lịch đơn chưa bắt đầu (`Họp kế hoạch quý 1`, `10/02/2027 · 09:00–10:00`) đổi sang `Đã hủy`, giữ thẻ sau khi tải lại và mở lại khung giờ trên `Phòng họp` | **Đạt** — Thẻ chuyển sang nhãn `Đã hủy`, mất nút `Hủy lịch`, `Phòng Sen` ngày `10/02/2027` hiển thị `Còn trống cả ngày` (`docs/evidence/screenshots/03-cancel-unstarted-success.png`) | Kiểm tra sau khi đưa bản `0.2` lên mạng |
-| **Tiêu chí 2 (Từ chối):** Thử bấm hủy lịch đã bắt đầu (`Họp nhóm tuần`, `14/12/2026 · 09:00–10:00`) | **Đạt** — Hộp thoại đóng, hiện thông báo đỏ `"Không thể hủy lịch đã bắt đầu"`, thẻ giữ nguyên `Đã đặt` sau khi tải lại (`docs/evidence/screenshots/02-reject-already-started.png`) | Kiểm tra sau khi đưa bản `0.2` lên mạng |
-| **Tiêu chí 3 (Từ chối):** Mở 2 tab `Lịch của tôi`, hủy `"Họp rà soát thiết kế"` (`12/02/2027`) ở Tab 1 rồi bấm hủy tiếp ở Tab 2 chưa tải lại | **Đạt** — Tab 2 đóng hộp thoại, hiện thông báo đỏ `"Lịch đặt này đã được hủy trước đó"` và tự đồng bộ thẻ sang `Đã hủy`, ẩn nút `Hủy lịch` (`docs/evidence/screenshots/04-reject-already-cancelled-tab2.png`) | Kiểm tra sau khi đưa bản `0.2` lên mạng |
-| **Tiêu chí 4a & 4b:** Chuỗi lặp hằng tuần bấm `"Hủy các buổi còn lại"` (4a: chuỗi từ `24/12/2026` 3 tuần; 4b: chuỗi cũ `10/12` & `17/12/2026`) | **Đạt** — Ở 4a chỉ buổi `07/01/2027` đổi sang `Đã hủy`, 2 buổi `24/12` & `31/12/2026` giữ `Đã đặt` (`05-series-following-partial.png`); ở 4b bị từ chối với lỗi `"Không thể hủy lịch đã bắt đầu"` và giữ nguyên `Đã đặt` (`06-series-following-all-past-rejected.png`) | Kiểm tra sau khi đưa bản `0.2` lên mạng |
-| **Tiêu chí 5:** Bảo toàn và thao tác đúng trên dữ liệu tạo từ bản `v0.1` (`server/data.db`) | **Đạt** — Hiển thị nguyên vẹn các phòng và lịch từ `v0.1` (`01-v0.1-data-preserved.png`); bấm `Quay lại` giữ `Đã đặt`, bấm xác nhận hủy `"Lịch đặt từ bản 0.1"` (`20/01/2027`) chuyển sang `Đã hủy` và mở trống `Phòng Trúc` | Kiểm tra sau khi đưa bản `0.2` lên mạng |
+| **Tiêu chí 1:** Hủy lịch đơn chưa bắt đầu (`Họp kế hoạch quý 1`, `10/02/2027 · 09:00–10:00`) đổi sang `Đã hủy`, giữ thẻ sau khi tải lại và mở lại khung giờ trên `Phòng họp` | **Đạt** — Thẻ chuyển sang nhãn `Đã hủy`, mất nút `Hủy lịch`, `Phòng Sen` ngày `10/02/2027` hiển thị `Còn trống cả ngày` (`docs/evidence/screenshots/03-cancel-unstarted-success.png`) | **Đạt** — Bấm `Quay lại` giữ `Đã đặt`; bấm `Xác nhận hủy` đổi sang `Đã hủy` và `Phòng Sen` ngày `10/02/2027` mở trống trở lại |
+| **Tiêu chí 2 (Từ chối):** Thử bấm hủy lịch đã bắt đầu (`Họp nhóm tuần`, `14/12/2026 · 09:00–10:00`) | **Đạt** — Hộp thoại đóng, hiện thông báo đỏ `"Không thể hủy lịch đã bắt đầu"`, thẻ giữ nguyên `Đã đặt` sau khi tải lại (`docs/evidence/screenshots/02-reject-already-started.png`) | **Đạt** — Hộp thoại đóng, hiện thông báo đỏ `"Không thể hủy lịch đã bắt đầu"`, thẻ giữ nguyên `Đã đặt` |
+| **Tiêu chí 3 (Từ chối):** Mở 2 tab `Lịch của tôi`, hủy `"Họp rà soát thiết kế"` (`12/02/2027`) ở Tab 1 rồi bấm hủy tiếp ở Tab 2 chưa tải lại | **Đạt** — Tab 2 đóng hộp thoại, hiện thông báo đỏ `"Lịch đặt này đã được hủy trước đó"` và tự đồng bộ thẻ sang `Đã hủy`, ẩn nút `Hủy lịch` (`docs/evidence/screenshots/04-reject-already-cancelled-tab2.png`) | **Đạt** — Tab 2 trên Render hiện lỗi `"Lịch đặt này đã được hủy trước đó"` và tự tải lại sang `Đã hủy` |
+| **Tiêu chí 4a & 4b:** Chuỗi lặp hằng tuần bấm `"Hủy các buổi còn lại"` (4a: chuỗi từ `24/12/2026` 3 tuần; 4b: chuỗi cũ `10/12` & `17/12/2026`) | **Đạt** — Ở 4a chỉ buổi `07/01/2027` đổi sang `Đã hủy`, 2 buổi `24/12` & `31/12/2026` giữ `Đã đặt` (`05-series-following-partial.png`); ở 4b bị từ chối với lỗi `"Không thể hủy lịch đã bắt đầu"` và giữ nguyên `Đã đặt` (`06-series-following-all-past-rejected.png`) | **Đạt** — Ở 4a chỉ hủy `07/01/2027` và giữ `24/12`, `31/12/2026` (`TZ=Asia/Ho_Chi_Minh`); ở 4b từ chối `"Không thể hủy lịch đã bắt đầu"` (`07-live-render-verification.png`) |
+| **Tiêu chí 5:** Bảo toàn và thao tác đúng trên dữ liệu tạo từ bản `v0.1` (`server/data.db`) | **Đạt** — Hiển thị nguyên vẹn các phòng và lịch từ `v0.1` (`01-v0.1-data-preserved.png`); bấm `Quay lại` giữ `Đã đặt`, bấm xác nhận hủy `"Lịch đặt từ bản 0.1"` (`20/01/2027`) chuyển sang `Đã hủy` và mở trống `Phòng Trúc` | **Đạt** — Toàn bộ dữ liệu phòng & lịch khởi tạo theo schema `v0.1` hiển thị đúng `DD/MM/YYYY` và tuân thủ đầy đủ quy tắc `v0.2` |
 
 ## Dữ liệu từ bản 0.1
 
