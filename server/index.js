@@ -26,6 +26,20 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+const getCurrentLocalDateTime = () => {
+  const now = new Date();
+  const pad = (value) => String(value).padStart(2, '0');
+  return {
+    currentDate: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    currentTime: `${pad(now.getHours())}:${pad(now.getMinutes())}`,
+  };
+};
+
+const hasBookingStarted = (booking, currentDateTime) => {
+  const {currentDate, currentTime} = currentDateTime;
+  return booking.date < currentDate || (booking.date === currentDate && booking.startTime <= currentTime);
+};
+
 const send = (response, status, body) => {
   response.writeHead(status, {'content-type': 'application/json; charset=utf-8'});
   response.end(JSON.stringify(body));
@@ -193,7 +207,9 @@ createServer(async (request, response) => {
       if (parsed?.scope === 'following') scope = 'following';
     }
 
-    const existing = db.prepare('SELECT id, status, series_id AS seriesId, date FROM bookings WHERE id = ?').get(bookingId);
+    const existing = db.prepare(
+      'SELECT id, status, series_id AS seriesId, date, start_time AS startTime FROM bookings WHERE id = ?',
+    ).get(bookingId);
     if (!existing) return send(response, 404, {error: 'Không tìm thấy lịch đặt'});
     if (existing.status === 'cancelled') {
       return send(response, 409, {error: 'Lịch đặt này đã được hủy trước đó'});
@@ -212,6 +228,10 @@ createServer(async (request, response) => {
         );
       }
     } else {
+      const currentDateTime = getCurrentLocalDateTime();
+      if (hasBookingStarted(existing, currentDateTime)) {
+        return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu'});
+      }
       if (existing.status === 'booked') {
         db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
         cancelledIds = [bookingId];
