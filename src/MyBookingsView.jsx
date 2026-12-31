@@ -4,20 +4,21 @@ import {formatDateVN} from './date.js';
 export default function MyBookingsView() {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [cancelError, setCancelError] = useState('');
   const [confirmTarget, setConfirmTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
-    setError('');
+    setLoadError('');
     try {
       const response = await fetch('/api/bookings?owner=Nam');
       if (!response.ok) throw new Error('Không tải được lịch của tôi');
       const data = await response.json();
       setBookings(data);
     } catch (err) {
-      setError(err.message);
+      setLoadError(err.message);
     } finally {
       setLoading(false);
     }
@@ -30,7 +31,6 @@ export default function MyBookingsView() {
   const handleConfirmCancel = async (scope = 'single') => {
     if (!confirmTarget) return;
     setCancelling(true);
-    setError('');
     try {
       const response = await fetch(`/api/bookings/${confirmTarget.id}/cancel`, {
         method: 'PATCH',
@@ -47,7 +47,9 @@ export default function MyBookingsView() {
       );
       setConfirmTarget(null);
     } catch (err) {
-      setError(err.message);
+      setConfirmTarget(null);
+      setCancelError(err.message);
+      await loadBookings();
     } finally {
       setCancelling(false);
     }
@@ -57,7 +59,8 @@ export default function MyBookingsView() {
     <section className="page-section">
       <h1 className="page-title">Lịch của tôi</h1>
 
-      {error && <p className="feedback error">{error}</p>}
+      {cancelError && <p className="feedback error">{cancelError}</p>}
+      {loadError && <p className="feedback error">{loadError}</p>}
 
       {loading ? (
         <p className="muted-text">Đang tải lịch đặt...</p>
@@ -85,7 +88,10 @@ export default function MyBookingsView() {
                     <button
                       type="button"
                       className="btn-cancel"
-                      onClick={() => setConfirmTarget(booking)}
+                      onClick={() => {
+                        setCancelError('');
+                        setConfirmTarget(booking);
+                      }}
                     >
                       Hủy lịch
                     </button>
