@@ -59,3 +59,95 @@ test('từ chối hủy chuỗi từ buổi đầu đã hủy và giữ nguyên 
     ],
   });
 });
+
+function twoDigits(value) {
+  return String(value).padStart(2, '0');
+}
+
+function formatLocalDate(date, dayOffset = 0) {
+  const localDate = new Date(date);
+  localDate.setDate(localDate.getDate() + dayOffset);
+  return `${localDate.getFullYear()}-${twoDigits(localDate.getMonth() + 1)}-${twoDigits(localDate.getDate())}`;
+}
+
+function getLocalClockSnapshot() {
+  const now = new Date();
+  return {
+    yesterday: formatLocalDate(now, -1),
+    today: formatLocalDate(now),
+    tomorrow: formatLocalDate(now, 1),
+    currentTime: `${twoDigits(now.getHours())}:${twoDigits(now.getMinutes())}`,
+  };
+}
+
+async function createSingleBooking(app, details) {
+  const created = await app.book(details);
+  assert.equal(created.status, 201);
+  const booking = (await app.listBookings()).find((entry) => entry.title === details.title);
+  assert.equal(booking.seriesId, null);
+  assert.equal(booking.status, 'booked');
+  return booking;
+}
+
+async function cancelAndReadBack(app, booking, scope) {
+  const response = await cancelBooking(app, booking.id, scope);
+  const bookings = await loadBookingStates(app, booking.title);
+  return {response, bookings};
+}
+
+function expectedStartedConflict(booking) {
+  return {
+    response: {status: 409, body: {error: 'Không thể hủy lịch đã bắt đầu'}},
+    bookings: [{id: booking.id, status: 'booked'}],
+  };
+}
+
+test('từ chối hủy lịch đơn lúc 23:00 hôm qua với scope single', async (context) => {
+  const app = await startTestServer();
+  context.after(app.stop);
+  const {yesterday} = getLocalClockSnapshot();
+  const booking = await createSingleBooking(app, {
+    title: 'Họp cuối ngày', date: yesterday, startTime: '23:00', endTime: '23:30',
+  });
+  assert.deepEqual(await cancelAndReadBack(app, booking, 'single'), expectedStartedConflict(booking));
+});
+
+test('từ chối hủy từ đúng phút bắt đầu hôm nay nhưng vẫn cho hủy và đặt lại lịch chưa bắt đầu', async (context) => {
+  const app = await startTestServer();
+  context.after(app.stop);
+  const {today, tomorrow, currentTime} = getLocalClockSnapshot();
+  const futureSlot = {
+    title: 'Họp cuối ca', date: currentTime < '23:58' ? today : tomorrow,
+    startTime: '23:58', endTime: '23:59',
+  };
+  const futureBooking = await createSingleBooking(app, futureSlot);
+  const {response, bookings} = await cancelAndReadBack(app, futureBooking, 'single');
+  assert.equal(response.status, 200);
+  assert.equal(response.body.status, 'cancelled');
+  assert.deepEqual(response.body.cancelledIds, [futureBooking.id]);
+  assert.deepEqual(bookings, [{id: futureBooking.id, status: 'cancelled'}]);
+  const replacement = await app.book({...futureSlot, title: 'Đặt lại cuối ca'});
+  assert.equal(replacement.status, 201);
+
+  const startedBookings = [await createSingleBooking(app, {
+    title: 'Họp đầu ngày', date: today, startTime: '00:00', endTime: '00:30',
+  })];
+  if (currentTime <= '23:00') {
+    // Dùng phòng khác để hai lịch không trùng nhau khi chạy trước 00:30.
+    startedBookings.push(await createSingleBooking(app, {
+      roomId: 2, title: 'Họp đúng phút hiện tại', date: today, startTime: currentTime, endTime: '23:30',
+    }));
+  }
+  const results = await Promise.all(startedBookings.map((booking) => cancelAndReadBack(app, booking, 'single')));
+  assert.deepEqual(results, startedBookings.map(expectedStartedConflict));
+});
+
+test('từ chối hủy lịch đã qua không thuộc chuỗi khi gửi scope following', async (context) => {
+  const app = await startTestServer();
+  context.after(app.stop);
+  const {yesterday} = getLocalClockSnapshot();
+  const booking = await createSingleBooking(app, {
+    title: 'Họp riêng hôm qua', date: yesterday, startTime: '23:00', endTime: '23:30',
+  });
+  assert.deepEqual(await cancelAndReadBack(app, booking, 'following'), expectedStartedConflict(booking));
+});
