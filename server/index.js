@@ -215,27 +215,32 @@ createServer(async (request, response) => {
       return send(response, 409, {error: 'Lịch đặt này đã được hủy trước đó'});
     }
 
-    let cancelledIds = [];
+    const currentDateTime = getCurrentLocalDateTime();
+    let candidates = [existing];
     if (scope === 'following' && existing.seriesId) {
-      cancelledIds = db
-        .prepare("SELECT id FROM bookings WHERE series_id = ? AND date >= ? AND status = 'booked' ORDER BY date ASC, id ASC")
-        .all(existing.seriesId, existing.date)
-        .map((row) => row.id);
-      if (cancelledIds.length > 0) {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE series_id = ? AND date >= ? AND status = 'booked'").run(
-          existing.seriesId,
-          existing.date,
-        );
-      }
-    } else {
-      const currentDateTime = getCurrentLocalDateTime();
-      if (hasBookingStarted(existing, currentDateTime)) {
-        return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu'});
-      }
-      if (existing.status === 'booked') {
-        db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ?").run(bookingId);
-        cancelledIds = [bookingId];
-      }
+      candidates = db.prepare(`
+        SELECT id, date, start_time AS startTime
+        FROM bookings
+        WHERE series_id = ? AND date >= ? AND status = 'booked'
+        ORDER BY date ASC, id ASC
+      `).all(existing.seriesId, existing.date);
+    }
+
+    const cancelledIds = candidates
+      .filter((booking) => !hasBookingStarted(booking, currentDateTime))
+      .map((booking) => booking.id);
+    if (cancelledIds.length === 0) {
+      return send(response, 409, {error: 'Không thể hủy lịch đã bắt đầu'});
+    }
+
+    const cancelBooking = db.prepare("UPDATE bookings SET status = 'cancelled' WHERE id = ? AND status = 'booked'");
+    db.exec('BEGIN');
+    try {
+      for (const id of cancelledIds) cancelBooking.run(id);
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
     }
 
     return send(response, 200, {ok: true, id: bookingId, status: 'cancelled', cancelledIds});
