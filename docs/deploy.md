@@ -2,10 +2,12 @@
 
 Dùng Node.js **>= 22.13.0** để chạy `node:sqlite` tích hợp. Sau khi build, `npm start` phục vụ cả giao diện trong `dist/` và API trên cùng một cổng.
 
-| Biến | Mặc định | Trên Render |
+| Biến | Mặc định | Ghi chú khi triển khai |
 | --- | --- | --- |
-| `PORT` | `5191` | Để Render tự cấp |
-| `DB_PATH` | `server/data.db` | `/var/data/data.db` trên đĩa bền vững |
+| `NODE_VERSION` | `>= 22.13.0` | Đặt `22.14.0` (hoặc `22.13.0+`) để dùng `node:sqlite` tích hợp |
+| `PORT` | `5191` | Để Render / Railway tự cấp |
+| `TZ` | Múi giờ máy chủ | Đặt `Asia/Ho_Chi_Minh` để xét đúng giờ bắt đầu cuộc họp theo giờ Việt Nam |
+| `DB_PATH` | `server/data.db` | Để mặc định nếu dùng gói Free; đặt `/var/data/data.db` nếu gắn Persistent Disk tại `/var/data` |
 
 ## Trước mỗi lần phát hành
 
@@ -14,13 +16,16 @@ Dùng Node.js **>= 22.13.0** để chạy `node:sqlite` tích hợp. Sau khi bui
 3. Chạy lần lượt `npm ci`, `npm test`, `npm run build`. Phải cài cả devDependencies để có Vite. Kiểm tra lại `git status --short` sau khi build.
 4. Ghi lại SHA của bản đã kiểm tra bằng `git rev-parse HEAD` và tag ổn định trước đó. Sao lưu SQLite trước khi nâng cấp dịch vụ đang có dữ liệu.
 
-## Đưa lên Render từ GitHub
+## Đưa lên Render (hoặc Railway) từ GitHub
 
-1. Đảm bảo commit đã kiểm tra có trên GitHub. Trong Render chọn **New → Web Service**, kết nối repo, chọn nhánh `main`, runtime **Node**, thư mục gốc của repo và gói trả phí hỗ trợ [persistent disk](https://render.com/docs/disks).
+1. Đảm bảo mã nguồn đã được đẩy lên repo GitHub `Ai-DrivenSoftwareDevelopment/CNTT1_AIDD_Session12_BTVN`. Trong Render chọn **New → Web Service** (hoặc **New → Blueprint** để đọc sẵn `render.yaml`), kết nối repo, chọn nhánh `main`, runtime **Node**.
 2. Đặt **Build Command** là `npm ci && npm run build`, **Start Command** là `npm start` và **Health Check Path** là `/api/health`.
-3. Trong **Environment**, đặt `NODE_VERSION=22.14.0` và `DB_PATH=/var/data/data.db`. Nếu dùng giờ Việt Nam, đặt `TZ=Asia/Ho_Chi_Minh` để máy chủ xét đúng thời điểm bắt đầu cuộc họp khi hủy lịch.
-4. Gắn **Persistent Disk** tại `/var/data` trước khi chạy ứng dụng. Chỉ dữ liệu dưới đường dẫn này được giữ qua các lần triển khai. Đĩa mới sẽ tạo CSDL ban đầu, không tự sao chép dữ liệu từ máy cá nhân.
-5. Chọn **Deploy Web Service** và đối chiếu SHA trong nhật ký triển khai. Với bản tiếp theo, dùng lại dịch vụ và đĩa, chọn **Manual Deploy → Deploy a specific commit** với SHA đã kiểm tra.
+3. Trong **Environment**, đặt:
+   - `NODE_VERSION=22.14.0`
+   - `TZ=Asia/Ho_Chi_Minh`
+   - Nếu dùng gói **Free** (không gắn đĩa ngoài): giữ nguyên mặc định `DB_PATH` (`server/data.db`), máy chủ tự khởi tạo SQLite ngay trong thư mục ứng dụng.
+   - Nếu dùng gói có **Persistent Disk**: gắn đĩa tại `/var/data` và đặt thêm `DB_PATH=/var/data/data.db` để dữ liệu SQLite giữ nguyên qua các lần redeploy.
+4. Chọn **Deploy Web Service** và đợi trạng thái chuyển sang **Live**. (Nếu dùng **Railway**: chọn **New Project → Deploy from GitHub repo**, thêm biến `NODE_VERSION=22.14.0` và `TZ=Asia/Ho_Chi_Minh`, bật **Generate Domain** trong mục Networking).
 
 Ứng dụng chưa có xác thực. Chỉ dùng dữ liệu thử trên URL công khai hoặc giới hạn quyền truy cập ở lớp dịch vụ trước khi dùng dữ liệu thật.
 
