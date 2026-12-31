@@ -1,0 +1,291 @@
+
+> test
+> node --test
+
+✔ đặt được một lịch hợp lệ (358.7143ms)
+✔ giờ kết thúc không sau giờ bắt đầu thì bị từ chối (15.8003ms)
+✔ đặt chồng giờ cùng phòng bị từ chối (28.9112ms)
+✔ hai lịch liền kề đều được nhận (25.868ms)
+✔ chuỗi lặp trùng một tuần thì báo ngày trùng, chưa lưu gì (20.9223ms)
+✔ đặt lặp 3 tuần tạo đúng 3 buổi cách nhau 7 ngày (12.2023ms)
+✔ hủy lịch chỉ đổi trạng thái, không xóa dòng (24.1593ms)
+✔ hủy lịch không tồn tại trả 404 (4.6993ms)
+✔ từ chối hủy lần thứ hai trên cùng lịch đơn (431.3823ms)
+✔ từ chối hủy chuỗi từ buổi đầu đã hủy và giữ nguyên hai buổi sau (428.6001ms)
+✖ từ chối hủy lịch đơn lúc 23:00 hôm qua với scope single (241.9289ms)
+✖ từ chối hủy từ đúng phút bắt đầu hôm nay nhưng vẫn cho hủy và đặt lại lịch chưa bắt đầu (302.9427ms)
+✖ từ chối hủy lịch đã qua không thuộc chuỗi khi gửi scope following (265.7476ms)
+✖ hủy following chỉ hủy hai buổi chưa bắt đầu trong chuỗi bốn tuần (329.4881ms)
+✖ từ chối hủy following khi không còn buổi nào đang đặt và chưa bắt đầu (281.5322ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 10
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2563.6777
+
+✖ failing tests:
+
+test at tests\cancel-booking-rules.test.js:105:1
+✖ từ chối hủy lịch đơn lúc 23:00 hôm qua với scope single (241.9289ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      bookings: [
+        {
+          id: 4,
+  +       status: 'cancelled'
+  -       status: 'booked'
+        }
+      ],
+      response: {
+        body: {
+  +       cancelledIds: [
+  +         4
+  +       ],
+  +       id: 4,
+  +       ok: true,
+  +       status: 'cancelled'
+  -       error: 'Không thể hủy lịch đã bắt đầu'
+        },
+  +     status: 200
+  -     status: 409
+      }
+    }
+  
+      at TestContext.<anonymous> (file:///D:/AI%20Driven%20Software%20Development/S12/CNTT1_AIDD_Session12_BTVN/tests/cancel-booking-rules.test.js:112:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { response: { status: 200, body: [Object] }, bookings: [ [Object] ] },
+    expected: { response: { status: 409, body: [Object] }, bookings: [ [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancel-booking-rules.test.js:115:1
+✖ từ chối hủy từ đúng phút bắt đầu hôm nay nhưng vẫn cho hủy và đặt lại lịch chưa bắt đầu (302.9427ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        bookings: [
+          {
+            id: 6,
+  +         status: 'cancelled'
+  -         status: 'booked'
+          }
+        ],
+        response: {
+          body: {
+  +         cancelledIds: [
+  +           6
+  +         ],
+  +         id: 6,
+  +         ok: true,
+  +         status: 'cancelled'
+  -         error: 'Không thể hủy lịch đã bắt đầu'
+          },
+  +       status: 200
+  -       status: 409
+        }
+      },
+      {
+        bookings: [
+          {
+            id: 7,
+  +         status: 'cancelled'
+  -         status: 'booked'
+          }
+        ],
+        response: {
+          body: {
+  +         cancelledIds: [
+  +           7
+  +         ],
+  +         id: 7,
+  +         ok: true,
+  +         status: 'cancelled'
+  -         error: 'Không thể hủy lịch đã bắt đầu'
+          },
+  +       status: 200
+  -       status: 409
+        }
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///D:/AI%20Driven%20Software%20Development/S12/CNTT1_AIDD_Session12_BTVN/tests/cancel-booking-rules.test.js:142:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { response: [Object], bookings: [Array] }, { response: [Object], bookings: [Array] } ],
+    expected: [ { response: [Object], bookings: [Array] }, { response: [Object], bookings: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancel-booking-rules.test.js:145:1
+✖ từ chối hủy lịch đã qua không thuộc chuỗi khi gửi scope following (265.7476ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      bookings: [
+        {
+          id: 4,
+  +       status: 'cancelled'
+  -       status: 'booked'
+        }
+      ],
+      response: {
+        body: {
+  +       cancelledIds: [
+  +         4
+  +       ],
+  +       id: 4,
+  +       ok: true,
+  +       status: 'cancelled'
+  -       error: 'Không thể hủy lịch đã bắt đầu'
+        },
+  +     status: 200
+  -     status: 409
+      }
+    }
+  
+      at TestContext.<anonymous> (file:///D:/AI%20Driven%20Software%20Development/S12/CNTT1_AIDD_Session12_BTVN/tests/cancel-booking-rules.test.js:152:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { response: { status: 200, body: [Object] }, bookings: [ [Object] ] },
+    expected: { response: { status: 409, body: [Object] }, bookings: [ [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancel-booking-rules.test.js:155:1
+✖ hủy following chỉ hủy hai buổi chưa bắt đầu trong chuỗi bốn tuần (329.4881ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      bookings: [
+        {
+          id: 4,
+  +       status: 'cancelled'
+  -       status: 'booked'
+        },
+        {
+          id: 5,
+  +       status: 'cancelled'
+  -       status: 'booked'
+        },
+        {
+          id: 6,
+          status: 'cancelled'
+        },
+  ...
+      cancelledIds: [
+  +     4,
+  +     5,
+        6,
+        7
+      ],
+      status: 200
+    }
+  
+      at TestContext.<anonymous> (file:///D:/AI%20Driven%20Software%20Development/S12/CNTT1_AIDD_Session12_BTVN/tests/cancel-booking-rules.test.js:168:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { status: 200, cancelledIds: [ 4, 5, 6, 7 ], bookings: [ [Object], [Object], [Object], [Object] ] },
+    expected: { status: 200, cancelledIds: [ 6, 7 ], bookings: [ [Object], [Object], [Object], [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\cancel-booking-rules.test.js:180:1
+✖ từ chối hủy following khi không còn buổi nào đang đặt và chưa bắt đầu (281.5322ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      allPast: {
+        bookings: [
+          {
+            id: 4,
+  +         status: 'cancelled'
+  -         status: 'booked'
+          },
+          {
+            id: 5,
+  +         status: 'cancelled'
+  -         status: 'booked'
+          }
+        ],
+        response: {
+          body: {
+  +         cancelledIds: [
+  +           4,
+  +           5
+  +         ],
+  +         id: 4,
+  +         ok: true,
+  +         status: 'cancelled'
+  -         error: 'Không thể hủy lịch đã bắt đầu'
+          },
+  +       status: 200
+  -       status: 409
+        }
+      },
+      futureCancelled: {
+        bookings: [
+          {
+            id: 7,
+  +         status: 'cancelled'
+  -         status: 'booked'
+          },
+          {
+            id: 8,
+            status: 'cancelled'
+          }
+  ...
+          body: {
+  +         cancelledIds: [
+  +           7
+  +         ],
+  +         id: 7,
+  +         ok: true,
+  +         status: 'cancelled'
+  -         error: 'Không thể hủy lịch đã bắt đầu'
+          },
+  +       status: 200
+  -       status: 409
+        }
+      }
+    }
+  
+      at TestContext.<anonymous> (file:///D:/AI%20Driven%20Software%20Development/S12/CNTT1_AIDD_Session12_BTVN/tests/cancel-booking-rules.test.js:210:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { allPast: { response: [Object], bookings: [Array] }, futureCancelled: { response: [Object], bookings: [Array] } },
+    expected: { allPast: { response: [Object], bookings: [Array] }, futureCancelled: { response: [Object], bookings: [Array] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
